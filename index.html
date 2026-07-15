@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人健康监测系统</title>
+
+    <!-- MQTT.js WebSocket -->
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, "Microsoft YaHei", sans-serif;
+            background: #f4f7fb;
+            color: #333;
+        }
+        .header {
+            background: white;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .header h1 { margin: 0; font-size: 28px; }
+        .header p { color: #888; margin: 6px 0 0; }
+
+        /* MQTT 状态指示 */
+        .mqtt-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        .mqtt-status.connected  { background: #e8f5e9; color: #2e7d32; }
+        .mqtt-status.reconnecting { background: #fff3e0; color: #e65100; }
+        .mqtt-status.offline    { background: #ffebee; color: #c62828; }
+        .mqtt-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .connected .mqtt-dot    { background: #4caf50; }
+        .reconnecting .mqtt-dot { background: #ff9800; animation: blink 1s infinite; }
+        .offline .mqtt-dot      { background: #f44336; }
+        @keyframes blink { 50% { opacity: 0.3; } }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .health-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        .health-card {
+            background: white;
+            border-radius: 18px;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+            transition: transform 0.2s;
+        }
+        .health-card:hover { transform: translateY(-3px); }
+        .health-icon  { font-size: 40px; }
+        .health-title { margin-top: 15px; font-size: 18px; color: #666; }
+        .health-value { margin-top: 15px; font-size: 38px; font-weight: bold; }
+        .health-unit  { margin-top: 8px; color: #999; }
+        .update-time  { margin-top: 35px; text-align: center; color: #777; }
+
+        @media (max-width: 800px) {
+            .health-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 500px) {
+            .health-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>个人健康监测系统</h1>
+    <p>ESP32-S3 智能健康监测终端</p>
+    <div class="mqtt-status offline" id="mqttStatus">
+        <span class="mqtt-dot"></span>
+        <span id="mqttStatusText">MQTT 未连接</span>
+    </div>
+</div>
+
+<div class="container">
+    <div class="health-grid">
+        <div class="health-card">
+            <div class="health-icon">❤️</div>
+            <div class="health-title">心率</div>
+            <div class="health-value" id="heartRate">--</div>
+            <div class="health-unit">BPM</div>
+        </div>
+        <div class="health-card">
+            <div class="health-icon">🩸</div>
+            <div class="health-title">血氧</div>
+            <div class="health-value" id="spo2">--</div>
+            <div class="health-unit">%</div>
+        </div>
+        <div class="health-card">
+            <div class="health-icon">🫁</div>
+            <div class="health-title">呼吸率</div>
+            <div class="health-value" id="respiratoryRate">--</div>
+            <div class="health-unit">次/分钟</div>
+        </div>
+        <div class="health-card">
+            <div class="health-icon">🌡️</div>
+            <div class="health-title">体温</div>
+            <div class="health-value" id="temperature">--</div>
+            <div class="health-unit">℃</div>
+        </div>
+    </div>
+    <div class="update-time" id="updateTime">正在获取健康数据...</div>
+</div>
+
+<script>
+// ============================================================
+// DOM 引用
+// ============================================================
+const elHR   = document.getElementById("heartRate");
+const elSpO2 = document.getElementById("spo2");
+const elRR   = document.getElementById("respiratoryRate");
+const elTemp = document.getElementById("temperature");
+const elTime = document.getElementById("updateTime");
+const elStat = document.getElementById("mqttStatus");
+const elStatT = document.getElementById("mqttStatusText");
+
+// ============================================================
+// 更新 UI
+// ============================================================
+function updateDisplay(data) {
+    if (data.heart_rate !== undefined) elHR.innerText = data.heart_rate;
+    if (data.spo2 !== undefined)       elSpO2.innerText = data.spo2;
+    if (data.respiratory_rate !== undefined) elRR.innerText = data.respiratory_rate;
+    if (data.temperature !== undefined) elTemp.innerText = Number(data.temperature).toFixed(1);
+
+    const now = new Date();
+    elTime.innerText = "MQTT 实时 | " + now.toLocaleString();
+}
+
+function setMqttStatus(cls, text) {
+    elStat.className = "mqtt-status " + cls;
+    elStatT.innerText = text;
+}
+
+// ============================================================
+// MQTT WebSocket 直连
+// ============================================================
+const BROKER_WS = "wss://broker.emqx.io:8084/mqtt";
+const TOPIC = "health/device001/data";
+
+function connectMQTT() {
+    setMqttStatus("reconnecting", "MQTT 连接中...");
+
+    const client = mqtt.connect(BROKER_WS, {
+        keepalive: 60,
+        clientId: "web_" + Math.random().toString(16).slice(2, 10),
+        clean: true,
+    });
+
+    client.on("connect", () => {
+        setMqttStatus("connected", "MQTT 已连接");
+        client.subscribe(TOPIC, { qos: 1 }, (err) => {
+            if (!err) console.log("[MQTT] Subscribed: " + TOPIC);
+        });
+    });
+
+    client.on("message", (topic, payload) => {
+        try {
+            const data = JSON.parse(payload.toString());
+            updateDisplay(data);
+        } catch (e) {
+            console.error("[MQTT] Parse error:", e);
+        }
+    });
+
+    client.on("reconnect", () => {
+        setMqttStatus("reconnecting", "MQTT 重连中...");
+    });
+
+    client.on("close", () => {
+        setMqttStatus("offline", "MQTT 已断开");
+    });
+
+    client.on("error", (err) => {
+        console.error("[MQTT] Error:", err);
+        setMqttStatus("offline", "MQTT 错误");
+    });
+
+    return client;
+}
+
+const mqttClient = connectMQTT();
+</script>
+
+</body>
+</html>
