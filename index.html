@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ESP32-S3 智能健康监测平台</title>
+    <title>智护云健康守护管理平台</title>
     <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
@@ -145,6 +145,33 @@
         }
         .alert-btn:hover { background: #c0392b; }
 
+        /* ===== 家人提醒 ===== */
+        .reminder-card {
+            background: #fff; border-radius: 20px; padding: 20px 24px;
+            box-shadow: var(--card-shadow); margin-bottom: 20px;
+        }
+        .reminder-title { font-size: 16px; font-weight: 700; color: #444; margin-bottom: 14px; }
+        .reminder-row { display: flex; gap: 10px; }
+        .reminder-input {
+            flex: 1; padding: 10px 16px; border: 1px solid #e0e0e0;
+            border-radius: 12px; font-size: 14px; outline: none;
+        }
+        .reminder-input:focus { border-color: #4facfe; }
+        .voice-toggle {
+            display: flex; align-items: center; gap: 4px;
+            font-size: 14px; color: #666; cursor: pointer;
+            white-space: nowrap; user-select: none;
+        }
+        .voice-toggle input { width: 16px; height: 16px; cursor: pointer; }
+        .reminder-btn {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: #fff; border: none; padding: 10px 24px;
+            border-radius: 12px; font-size: 14px; font-weight: 600;
+            cursor: pointer; white-space: nowrap;
+        }
+        .reminder-btn:hover { opacity: 0.9; }
+        .reminder-status { font-size: 12px; color: #999; margin-top: 8px; }
+
         /* ===== 曲线 ===== */
         .chart-section { margin-bottom: 20px; }
         .chart-section-title { font-size: 16px; font-weight: 700; color: #444; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
@@ -177,11 +204,11 @@
 <nav class="navbar">
     <div class="navbar-brand">
         <div class="navbar-logo">🏥</div>
-        <h1>智能健康监测平台</h1>
+        <h1>智护云健康守护管理平台</h1>
     </div>
     <div class="status-pill offline" id="mqttStatus">
         <span class="status-dot"></span>
-        <span id="mqttStatusText">MQTT 未连接</span>
+        <span id="mqttStatusText">设备未连接</span>
     </div>
 </nav>
 
@@ -273,7 +300,22 @@
             </div>
         </div>
     </div>
-    <div class="footer">ESP32-S3 × EMQX × Chart.js × MQTT WebSocket</div>
+
+    <!-- 家人提醒 -->
+    <div class="reminder-card">
+        <div class="reminder-title">💬 家人提醒</div>
+        <div class="reminder-row">
+            <input type="text" id="reminderInput" class="reminder-input"
+                   placeholder="输入提醒内容" maxlength="100">
+            <label class="voice-toggle">
+                <input type="checkbox" id="voiceCheck"> 🔊 语音提醒
+            </label>
+            <button class="reminder-btn" onclick="sendReminder()">发送到设备</button>
+        </div>
+        <div class="reminder-status" id="reminderStatus"></div>
+    </div>
+
+    <div class="footer">ESP32-S3 智护云 · 实时健康守护</div>
 </div>
 
 <!-- 异常弹窗 -->
@@ -480,26 +522,54 @@ const BROKER_WS = "wss://broker.emqx.io:8084/mqtt";
 const TOPIC = "health/device001/data";
 
 function connectMQTT() {
-    setMqttStatus("reconnecting", "MQTT 连接中...");
+    setMqttStatus("reconnecting", "设备连接中...");
     const client = mqtt.connect(BROKER_WS, {
         keepalive: 60,
         clientId: "web_" + Math.random().toString(16).slice(2, 10),
         clean: true,
     });
     client.on("connect", () => {
-        setMqttStatus("connected", "MQTT 已连接");
+        setMqttStatus("connected", "设备已连接");
         client.subscribe(TOPIC, { qos: 1 }, (err) => { if (!err) console.log("[MQTT] Subscribed: " + TOPIC); });
     });
     client.on("message", (topic, payload) => {
         try { const data = JSON.parse(payload.toString()); updateDisplay(data); }
         catch (e) { console.error("[MQTT] Parse error:", e); }
     });
-    client.on("reconnect", () => { setMqttStatus("reconnecting", "MQTT 重连中..."); });
-    client.on("close", () => { setMqttStatus("offline", "MQTT 已断开"); });
-    client.on("error", (err) => { console.error("[MQTT] Error:", err); setMqttStatus("offline", "MQTT 错误"); });
+    client.on("reconnect", () => { setMqttStatus("reconnecting", "设备重连中..."); });
+    client.on("close", () => { setMqttStatus("offline", "设备已断开"); });
+    client.on("error", (err) => { console.error("[MQTT] Error:", err); setMqttStatus("offline", "设备异常"); });
     return client;
 }
 const mqttClient = connectMQTT();
+
+// ==================== 家人提醒发送 ====================
+const CMD_TOPIC = "health/device001/command";
+
+function sendReminder() {
+    const input = document.getElementById("reminderInput");
+    const status = document.getElementById("reminderStatus");
+    const msg = input.value.trim();
+    if (!msg) { status.innerText = "请输入提醒内容"; return; }
+
+    if (!mqttClient.connected) {
+        status.innerText = "设备未连接，请等待连接后重试";
+        return;
+    }
+
+    const voiceId = document.getElementById("voiceCheck").checked ? 1 : 0;
+    const payload = JSON.stringify({ type: "reminder", message: msg, voice_id: voiceId });
+    mqttClient.publish(CMD_TOPIC, payload, { qos: 1 }, (err) => {
+        if (err) {
+            status.innerText = "❌ 发送失败: " + err.message;
+        } else {
+            status.innerText = "✅ 提醒已发送";
+            input.value = "";
+            document.getElementById("voiceCheck").checked = false;
+            setTimeout(() => { status.innerText = ""; }, 3000);
+        }
+    });
+}
 </script>
 </body>
 </html>
