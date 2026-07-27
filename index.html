@@ -198,54 +198,765 @@
             .navbar h1  { font-size: 17px; }
         }
     </style>
+    <style id="visual-refresh-2026">
+        :root {
+            --ink: #18312f;
+            --ink-soft: #58706d;
+            --surface: rgba(255, 255, 255, 0.94);
+            --surface-muted: #f2f7f5;
+            --line: #dce8e4;
+            --brand: #0d766e;
+            --brand-dark: #095c56;
+            --brand-pale: #e3f3ef;
+            --red: #d95858;
+            --blue: #377f9d;
+            --green: #27836a;
+            --orange: #d17b3f;
+            --status-ok: #27836a;
+            --status-warn: #c27a2c;
+            --status-bad: #cf4e4e;
+            --card-shadow: 0 18px 55px rgba(41, 76, 70, 0.09);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background:
+                radial-gradient(circle at 8% 8%, rgba(167, 219, 207, 0.24), transparent 26rem),
+                radial-gradient(circle at 92% 22%, rgba(245, 205, 174, 0.18), transparent 24rem),
+                #f3f7f6;
+            color: var(--ink);
+            letter-spacing: 0.01em;
+        }
+
+        .navbar {
+            min-height: 76px;
+            padding: 14px max(22px, calc((100vw - 1160px) / 2));
+            background: rgba(247, 251, 250, 0.86);
+            border-bottom: 1px solid rgba(45, 89, 81, 0.10);
+            box-shadow: 0 4px 30px rgba(42, 77, 71, 0.04);
+        }
+
+        .navbar-brand { gap: 12px; }
+
+        .navbar-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            background: var(--brand);
+            box-shadow: 0 8px 20px rgba(13, 118, 110, 0.22);
+            font-size: 21px;
+        }
+
+        .brand-copy { display: flex; flex-direction: column; gap: 2px; }
+        .brand-kicker {
+            color: var(--brand);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+        .navbar h1 {
+            font-size: 18px;
+            color: var(--ink);
+            letter-spacing: -0.02em;
+        }
+
+        .status-pill {
+            min-height: 34px;
+            padding: 7px 13px;
+            border-radius: 10px;
+            font-size: 12px;
+            box-shadow: none;
+        }
+        .status-pill.connected {
+            color: #176b57;
+            background: #e8f5f0;
+            border-color: #bddfd4;
+        }
+        .status-pill.reconnecting {
+            color: #9b5d1d;
+            background: #fff5e8;
+            border-color: #ecd2ae;
+        }
+        .status-pill.offline {
+            color: #a83f3f;
+            background: #fceeee;
+            border-color: #ecc7c7;
+        }
+
+        .main-container {
+            width: min(1160px, calc(100% - 36px));
+            max-width: none;
+            margin: 0 auto;
+            padding: 30px 0 42px;
+        }
+
+        .hero-panel {
+            position: relative;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 30px;
+            align-items: end;
+            min-height: 230px;
+            padding: 38px 40px;
+            margin-bottom: 24px;
+            border-radius: 26px;
+            background:
+                radial-gradient(circle at 88% 25%, rgba(181, 232, 219, 0.22), transparent 18rem),
+                linear-gradient(135deg, #123d39 0%, #0d615a 68%, #15776d 100%);
+            color: #fff;
+            box-shadow: 0 24px 60px rgba(18, 73, 67, 0.18);
+        }
+        .hero-panel::after {
+            content: "";
+            position: absolute;
+            right: -44px;
+            bottom: -76px;
+            width: 250px;
+            height: 250px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 50%;
+            box-shadow:
+                0 0 0 34px rgba(255, 255, 255, 0.035),
+                0 0 0 72px rgba(255, 255, 255, 0.025);
+        }
+        .hero-content { position: relative; z-index: 1; max-width: 650px; }
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 18px;
+            color: #b8e4d9;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+        }
+        .hero-eyebrow::before {
+            content: "";
+            width: 22px;
+            height: 1px;
+            background: currentColor;
+        }
+        .hero-panel h2 {
+            max-width: 580px;
+            margin-bottom: 14px;
+            font-size: clamp(27px, 4vw, 42px);
+            line-height: 1.18;
+            letter-spacing: -0.045em;
+        }
+        .hero-panel p {
+            max-width: 580px;
+            color: rgba(236, 250, 247, 0.78);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        .hero-meta {
+            position: relative;
+            z-index: 1;
+            min-width: 184px;
+            padding: 17px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.09);
+            backdrop-filter: blur(10px);
+        }
+        .hero-meta-label {
+            display: block;
+            margin-bottom: 6px;
+            color: rgba(232, 250, 246, 0.68);
+            font-size: 11px;
+        }
+        .hero-meta-value { font-size: 17px; font-weight: 750; }
+
+        .section-heading {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            margin: 0 2px 14px;
+        }
+        .section-heading h2 {
+            font-size: 18px;
+            letter-spacing: -0.02em;
+        }
+        .section-heading p { color: var(--ink-soft); font-size: 12px; }
+
+        .card-grid { gap: 14px; margin-bottom: 24px; }
+        .data-card {
+            min-height: 190px;
+            padding: 22px;
+            text-align: left;
+            border: 1px solid rgba(54, 100, 92, 0.09);
+            border-radius: 20px;
+            background: var(--surface);
+            box-shadow: var(--card-shadow);
+        }
+        .data-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 22px 55px rgba(41, 76, 70, 0.13);
+        }
+        .data-card::before {
+            top: auto;
+            left: 22px;
+            right: 22px;
+            bottom: 0;
+            height: 3px;
+            border-radius: 3px 3px 0 0;
+        }
+        .card-topline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 22px;
+        }
+        .card-icon {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            margin: 0;
+            border-radius: 13px;
+            background: var(--surface-muted);
+            font-size: 20px;
+        }
+        .card-label {
+            margin: 0;
+            color: var(--ink-soft);
+            font-size: 13px;
+            font-weight: 650;
+        }
+        .card-reading {
+            display: flex;
+            align-items: baseline;
+            gap: 7px;
+        }
+        .card-value {
+            color: var(--ink) !important;
+            font-size: clamp(34px, 4vw, 44px);
+            line-height: 1;
+            letter-spacing: -0.05em;
+        }
+        .card-unit { margin: 0; color: #78908c; }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.85fr);
+            gap: 16px;
+            align-items: stretch;
+            margin-bottom: 24px;
+        }
+        .health-status-card,
+        .reminder-card,
+        .chart-card,
+        .info-card {
+            border: 1px solid rgba(54, 100, 92, 0.09);
+            background: var(--surface);
+            box-shadow: var(--card-shadow);
+        }
+        .health-status-card {
+            height: 100%;
+            margin: 0;
+            padding: 24px;
+            border-radius: 20px;
+        }
+        .hs-header { margin-bottom: 20px; }
+        .hs-title { color: var(--ink); }
+        .hs-badge {
+            padding: 7px 12px;
+            border-radius: 9px;
+            font-size: 12px;
+        }
+        .hs-indicators { gap: 8px; }
+        .hs-ind {
+            min-height: 70px;
+            padding: 11px 9px;
+            border: 1px solid var(--line);
+            border-left-width: 1px !important;
+            background: #f7faf9;
+        }
+        .hs-ind.ok { box-shadow: inset 0 3px 0 var(--status-ok); }
+        .hs-ind.warn { box-shadow: inset 0 3px 0 var(--status-warn); }
+        .hs-ind.bad { box-shadow: inset 0 3px 0 var(--status-bad); }
+        .hs-ind-label { color: #718783; }
+        .hs-detail {
+            min-height: 68px;
+            padding: 14px 16px;
+            border: 1px solid #e4eeeb;
+            background: #f7faf9;
+            color: #506965;
+        }
+
+        .reminder-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 100%;
+            margin: 0;
+            padding: 24px;
+            border-radius: 20px;
+        }
+        .reminder-kicker {
+            margin-bottom: 7px;
+            color: var(--brand);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+        }
+        .reminder-title {
+            margin-bottom: 6px;
+            color: var(--ink);
+            font-size: 18px;
+        }
+        .reminder-description {
+            margin-bottom: 18px;
+            color: var(--ink-soft);
+            font-size: 12px;
+            line-height: 1.65;
+        }
+        .reminder-row { flex-wrap: wrap; }
+        .reminder-input {
+            flex-basis: 100%;
+            min-height: 44px;
+            border-color: var(--line);
+            background: #f9fbfa;
+            color: var(--ink);
+        }
+        .reminder-input:focus {
+            border-color: var(--brand);
+            box-shadow: 0 0 0 3px rgba(13, 118, 110, 0.10);
+        }
+        .voice-toggle {
+            margin-right: auto;
+            color: var(--ink-soft);
+            font-size: 12px;
+        }
+        .voice-toggle input { accent-color: var(--brand); }
+        .reminder-btn {
+            min-height: 40px;
+            padding: 9px 17px;
+            border-radius: 10px;
+            background: var(--brand);
+            box-shadow: 0 8px 18px rgba(13, 118, 110, 0.18);
+        }
+        .reminder-btn:hover { background: var(--brand-dark); opacity: 1; }
+        .reminder-status { min-height: 18px; color: var(--ink-soft); }
+
+        .chart-section { margin-bottom: 24px; }
+        .chart-section-title { display: none; }
+        .chart-grid { gap: 16px; }
+        .chart-card {
+            padding: 20px;
+            border-radius: 20px;
+        }
+        .chart-card canvas { height: 220px !important; }
+
+        .info-card { padding: 22px 24px; border-radius: 20px; }
+        .info-title { color: var(--ink); }
+        .info-item {
+            border: 1px solid var(--line);
+            background: #f7faf9;
+        }
+        .info-item-label { color: #78908c; }
+        .info-item-value { color: var(--ink); }
+        .footer { margin-top: 22px; color: #829692; }
+
+        .alert-overlay {
+            padding: 18px;
+            background: rgba(14, 40, 37, 0.58);
+            backdrop-filter: blur(6px);
+        }
+        .alert-box {
+            border: 1px solid rgba(207, 78, 78, 0.16);
+            border-radius: 22px;
+            box-shadow: 0 28px 80px rgba(12, 39, 36, 0.28);
+        }
+        .alert-btn { background: var(--status-bad); border-radius: 10px; }
+
+        button,
+        input { font: inherit; }
+        button:focus-visible,
+        input:focus-visible {
+            outline: 3px solid rgba(13, 118, 110, 0.24);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 900px) {
+            .hero-panel { grid-template-columns: 1fr; align-items: start; }
+            .hero-meta { width: fit-content; }
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 680px) {
+            .navbar { min-height: 66px; padding: 11px 16px; }
+            .navbar-logo { width: 38px; height: 38px; border-radius: 12px; }
+            .brand-kicker { display: none; }
+            .navbar h1 { max-width: 150px; font-size: 15px; line-height: 1.2; }
+            .status-pill { padding: 6px 9px; }
+            .main-container { width: min(100% - 24px, 1160px); padding-top: 14px; }
+            .hero-panel {
+                min-height: auto;
+                padding: 28px 24px;
+                border-radius: 20px;
+            }
+            .hero-panel h2 { font-size: 28px; }
+            .hero-meta { width: 100%; }
+            .section-heading { align-items: start; flex-direction: column; gap: 4px; }
+            .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .data-card { min-height: 158px; padding: 17px; border-radius: 16px; }
+            .card-topline { align-items: flex-start; margin-bottom: 18px; }
+            .card-label { max-width: 65px; }
+            .card-value { font-size: 32px; }
+            .card-reading { gap: 4px; }
+            .card-unit { font-size: 11px; }
+            .health-status-card,
+            .reminder-card,
+            .chart-card,
+            .info-card { border-radius: 16px; }
+            .hs-header { align-items: flex-start; gap: 12px; }
+            .hs-indicators { grid-template-columns: repeat(2, 1fr); }
+            .chart-grid { grid-template-columns: 1fr; }
+            .chart-card canvas { height: 205px !important; }
+            .info-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+    <style id="family-hub-refresh-2026">
+        :root {
+            --ink: #213b37;
+            --ink-soft: #687a74;
+            --surface: #ffffff;
+            --surface-muted: #edf5f2;
+            --line: #d9e8e3;
+            --brand: #245f57;
+            --brand-dark: #17483f;
+            --brand-pale: #e5efea;
+            --gold: #4d9386;
+            --gold-pale: #e4f2ee;
+            --card-shadow: 0 16px 42px rgba(38, 86, 78, 0.09);
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 8% 10%, rgba(130, 202, 185, 0.18), transparent 24rem),
+                radial-gradient(circle at 92% 28%, rgba(159, 215, 203, 0.14), transparent 22rem),
+                linear-gradient(rgba(40, 107, 94, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(40, 107, 94, 0.025) 1px, transparent 1px),
+                #f2f7f5;
+            background-size: 28px 28px;
+        }
+
+        .navbar {
+            min-height: 82px;
+            background: rgba(247, 252, 250, 0.92);
+            border-bottom-color: rgba(38, 91, 81, 0.10);
+        }
+        .navbar-logo {
+            width: 46px;
+            height: 46px;
+            background: linear-gradient(145deg, #2d8176, #15584f);
+            border: 1px solid rgba(18, 78, 69, 0.18);
+            border-radius: 14px;
+            box-shadow: 0 8px 22px rgba(31, 105, 94, 0.22);
+            font-family: "Segoe UI Emoji", "Apple Color Emoji", sans-serif;
+            font-size: 22px;
+        }
+        .brand-kicker { color: #287166; }
+        .navbar h1 { font-size: 19px; }
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .utility-btn {
+            min-height: 34px;
+            padding: 7px 12px;
+            border: 1px solid #cfe0db;
+            border-radius: 10px;
+            background: #f9fcfb;
+            color: var(--ink);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: border-color .2s, background .2s, transform .2s;
+        }
+        .utility-btn:hover {
+            border-color: #75aa9f;
+            background: #e9f4f1;
+            transform: translateY(-1px);
+        }
+
+        .hero-panel {
+            min-height: 260px;
+            padding: 44px 46px;
+            border: 1px solid rgba(22, 91, 80, 0.15);
+            background:
+                radial-gradient(circle at 88% 16%, rgba(155, 224, 207, 0.23), transparent 17rem),
+                linear-gradient(128deg, #123d38 0%, #12665d 62%, #238274 100%);
+            color: #ffffff;
+            box-shadow: 0 24px 65px rgba(18, 84, 74, 0.19);
+        }
+        .hero-panel::before {
+            content: "家";
+            position: absolute;
+            right: 8%;
+            top: 50%;
+            transform: translateY(-53%);
+            color: rgba(220, 247, 240, 0.07);
+            font-family: "STKaiti", "KaiTi", serif;
+            font-size: 190px;
+            line-height: 1;
+        }
+        .hero-panel::after {
+            right: -68px;
+            bottom: -108px;
+            border-color: rgba(220, 247, 240, 0.15);
+            box-shadow:
+                0 0 0 34px rgba(215, 244, 237, 0.035),
+                0 0 0 72px rgba(215, 244, 237, 0.025);
+        }
+        .hero-eyebrow { color: #afe2d6; }
+        .hero-panel h2 { color: #ffffff; font-size: clamp(30px, 4.4vw, 48px); }
+        .hero-panel p { color: rgba(234, 250, 246, 0.78); }
+        .hero-meta {
+            border-color: rgba(224, 248, 242, 0.18);
+            background: rgba(255, 255, 255, 0.10);
+            color: #ffffff;
+        }
+        .hero-meta-label { color: rgba(228, 249, 244, 0.68); }
+        .hero-meta-value { color: #d8f4ed; }
+
+        .data-card {
+            border-color: rgba(43, 103, 92, 0.10);
+            background: #ffffff;
+        }
+        .data-card:nth-child(1) { background: linear-gradient(145deg, #ffffff, #f2f8f6); }
+        .data-card:nth-child(2) { background: linear-gradient(145deg, #ffffff, #edf7f5); }
+        .data-card:nth-child(3) { background: linear-gradient(145deg, #ffffff, #eaf5f1); }
+        .data-card:nth-child(4) { background: linear-gradient(145deg, #ffffff, #f0f7f4); }
+        .card-icon { background: rgba(255, 255, 255, 0.68); }
+        .breath-mark {
+            position: relative;
+            width: 25px;
+            height: 18px;
+        }
+        .breath-mark span {
+            position: absolute;
+            left: 1px;
+            height: 3px;
+            border-radius: 999px;
+            background: #2d806f;
+            box-shadow: 0 1px 2px rgba(40, 105, 91, 0.14);
+        }
+        .breath-mark span:nth-child(1) { top: 1px; width: 16px; }
+        .breath-mark span:nth-child(2) { top: 8px; width: 23px; }
+        .breath-mark span:nth-child(3) { top: 15px; width: 12px; }
+        .breath-mark span::after {
+            content: "";
+            position: absolute;
+            right: -3px;
+            top: -2px;
+            width: 6px;
+            height: 6px;
+            border: 2px solid #2d806f;
+            border-left-color: transparent;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+        }
+
+        .health-status-card,
+        .reminder-card,
+        .chart-card,
+        .info-card {
+            border-color: rgba(43, 103, 92, 0.10);
+            background: #ffffff;
+        }
+        .hs-ind,
+        .hs-detail,
+        .info-item {
+            border-color: var(--line);
+            background: #f3f8f6;
+        }
+        .reminder-card {
+            background:
+                radial-gradient(circle at 100% 0, rgba(98, 173, 156, 0.15), transparent 13rem),
+                #ffffff;
+        }
+        .reminder-kicker { color: #347d70; }
+        .reminder-input {
+            border-color: var(--line);
+            background: #f9fcfb;
+        }
+        .quick-reminders {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin: -7px 0 14px;
+        }
+        .quick-chip {
+            padding: 6px 10px;
+            border: 1px solid #cfe2dc;
+            border-radius: 999px;
+            background: #edf6f3;
+            color: #386b62;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        .quick-chip:hover { border-color: #72a99d; background: #dfeeea; }
+        .reminder-btn {
+            background: linear-gradient(135deg, #2b6c62, #1d5149);
+        }
+        .reminder-btn:hover { background: var(--brand-dark); }
+        .chart-card { background: rgba(255, 255, 255, 0.96); }
+
+        .info-card {
+            position: relative;
+            overflow: hidden;
+        }
+        .info-card::after {
+            content: "安心相伴";
+            position: absolute;
+            right: 20px;
+            bottom: -5px;
+            color: rgba(42, 112, 98, 0.055);
+            font-family: "STKaiti", "KaiTi", serif;
+            font-size: 52px;
+            pointer-events: none;
+        }
+
+        body.large-type { font-size: 18px; }
+        body.large-type .navbar h1 { font-size: 22px; }
+        body.large-type .card-label,
+        body.large-type .card-unit,
+        body.large-type .hs-ind-label,
+        body.large-type .reminder-description,
+        body.large-type .info-item-label { font-size: 15px; }
+        body.large-type .hs-ind-val,
+        body.large-type .info-item-value { font-size: 19px; }
+        body.large-type .hs-detail,
+        body.large-type .reminder-input,
+        body.large-type .reminder-btn { font-size: 16px; }
+
+        @media (max-width: 760px) {
+            .navbar { min-height: 72px; }
+            .nav-actions { gap: 6px; }
+            .utility-btn { padding: 6px 9px; }
+            .hero-panel { padding: 30px 25px; }
+            .hero-panel::before { right: -5%; font-size: 150px; }
+            .hero-meta { width: 100%; }
+        }
+
+        @media (max-width: 520px) {
+            .navbar { align-items: flex-start; }
+            .nav-actions { width: 100%; justify-content: space-between; }
+            .nav-actions .status-pill { margin-left: auto; }
+            .hero-panel h2 { max-width: 260px; font-size: 31px; }
+            .section-heading.has-action {
+                display: grid;
+                grid-template-columns: 1fr auto;
+            }
+            .section-heading.has-action p { grid-column: 1 / -1; }
+        }
+    </style>
 </head>
 <body>
 
 <nav class="navbar">
     <div class="navbar-brand">
-        <div class="navbar-logo">🏥</div>
-        <h1>智护云健康守护管理平台</h1>
+        <div class="navbar-logo" aria-hidden="true">🏡</div>
+        <div class="brand-copy">
+            <span class="brand-kicker">家庭陪护 · 安心相伴</span>
+            <h1>家庭健康守护</h1>
+        </div>
     </div>
-    <div class="status-pill offline" id="mqttStatus">
-        <span class="status-dot"></span>
-        <span id="mqttStatusText">设备未连接</span>
+    <div class="nav-actions">
+        <button type="button" class="utility-btn" id="largeTypeBtn" onclick="toggleLargeType()"
+                aria-pressed="false">大字模式</button>
+        <div class="status-pill offline" id="mqttStatus" role="status" aria-live="polite">
+            <span class="status-dot"></span>
+            <span id="mqttStatusText">设备未连接</span>
+        </div>
     </div>
 </nav>
 
 <div class="main-container">
 
+    <section class="hero-panel" aria-labelledby="heroTitle">
+        <div class="hero-content">
+            <div class="hero-eyebrow">万象智枢 · 家庭守护中枢</div>
+            <h2 id="heroTitle">心有所系，健康有数</h2>
+            <p>把终端采集的生命体征变成清晰、温和的家庭健康记录。无论相隔多远，都能及时了解近况、送上一句关怀。</p>
+        </div>
+        <div class="hero-meta">
+            <span class="hero-meta-label">最近数据更新</span>
+            <span class="hero-meta-value" id="heroUpdateTime">等待设备上报</span>
+        </div>
+    </section>
+
     <!-- 数据卡片 -->
-    <div class="card-grid">
+    <div class="section-heading">
+        <h2>实时生命体征</h2>
+        <p>数据由 ESP32-S3 健康终端实时采集</p>
+    </div>
+    <section class="card-grid" aria-label="实时生命体征">
         <div class="data-card card-red">
-            <div class="card-icon">❤️</div>
-            <div class="card-label">心率</div>
-            <div class="card-value" id="heartRate">--</div>
-            <div class="card-unit">BPM</div>
+            <div class="card-topline">
+                <div class="card-icon">❤️</div>
+                <div class="card-label">心率</div>
+            </div>
+            <div class="card-reading">
+                <div class="card-value" id="heartRate">--</div>
+                <div class="card-unit">BPM</div>
+            </div>
         </div>
         <div class="data-card card-blue">
-            <div class="card-icon">🩸</div>
-            <div class="card-label">血氧</div>
-            <div class="card-value" id="spo2">--</div>
-            <div class="card-unit">%</div>
+            <div class="card-topline">
+                <div class="card-icon">🩸</div>
+                <div class="card-label">血氧饱和度</div>
+            </div>
+            <div class="card-reading">
+                <div class="card-value" id="spo2">--</div>
+                <div class="card-unit">%</div>
+            </div>
         </div>
         <div class="data-card card-green">
-            <div class="card-icon">🫁</div>
-            <div class="card-label">呼吸率</div>
-            <div class="card-value" id="respiratoryRate">--</div>
-            <div class="card-unit">次/分钟</div>
+            <div class="card-topline">
+                <div class="card-icon" aria-hidden="true">
+                    <span class="breath-mark"><span></span><span></span><span></span></span>
+                </div>
+                <div class="card-label">呼吸率</div>
+            </div>
+            <div class="card-reading">
+                <div class="card-value" id="respiratoryRate">--</div>
+                <div class="card-unit">次/分</div>
+            </div>
         </div>
         <div class="data-card card-orange">
-            <div class="card-icon">🌡️</div>
-            <div class="card-label">体温</div>
-            <div class="card-value" id="temperature">--</div>
-            <div class="card-unit">℃</div>
+            <div class="card-topline">
+                <div class="card-icon">🌡️</div>
+                <div class="card-label">体温</div>
+            </div>
+            <div class="card-reading">
+                <div class="card-value" id="temperature">--</div>
+                <div class="card-unit">℃</div>
+            </div>
         </div>
-    </div>
+    </section>
 
     <!-- 健康状态分析 -->
+    <div class="dashboard-grid">
     <div class="health-status-card">
         <div class="hs-header">
-            <span class="hs-title">🏥 当前健康状态</span>
+            <span class="hs-title">当前健康状态</span>
             <span class="hs-badge ok" id="hsBadge">🟢 健康状态正常</span>
         </div>
         <div class="hs-indicators">
@@ -267,13 +978,42 @@
             </div>
         </div>
         <div class="hs-detail" id="hsDetail">
-            实时监测中，各项指标正常。
+            等待设备上报数据，请将手指正确放置在传感器上。
         </div>
+    </div>
+
+    <!-- 家人提醒 -->
+    <div class="reminder-card">
+        <div class="reminder-kicker">FAMILY CARE</div>
+        <div class="reminder-title">💬 给家人发送提醒</div>
+        <div class="reminder-description">提醒将通过 MQTT 下发至家庭终端，可选择同时播放语音。</div>
+        <div class="quick-reminders" aria-label="常用提醒">
+            <button type="button" class="quick-chip" onclick="fillReminder('记得喝水，照顾好自己', 1)">记得喝水</button>
+            <button type="button" class="quick-chip" onclick="fillReminder('该休息一下了，不要太累', 2)">注意休息</button>
+            <button type="button" class="quick-chip" onclick="fillReminder('请再测量一次健康数据', 3)">再次提醒</button>
+        </div>
+        <div class="reminder-row">
+            <input type="text" id="reminderInput" class="reminder-input"
+                   placeholder="例如：记得喝水，注意休息" maxlength="100"
+                   aria-label="提醒内容">
+            <label class="voice-toggle">
+                <input type="checkbox" id="voiceCheck"> 🔊 同时语音播报
+            </label>
+            <button type="button" class="reminder-btn" onclick="sendReminder()">发送提醒</button>
+        </div>
+        <div class="reminder-status" id="reminderStatus" role="status" aria-live="polite"></div>
+    </div>
     </div>
 
     <!-- 曲线 -->
     <div class="chart-section">
-        <div class="chart-section-title">📈 实时健康趋势</div>
+        <div class="section-heading has-action">
+            <div>
+                <h2>健康趋势</h2>
+                <p>展示最近 60 个采样点的变化</p>
+            </div>
+            <button type="button" class="utility-btn" onclick="exportHealthData(this)">导出 CSV</button>
+        </div>
         <div class="chart-grid">
             <div class="chart-card"><canvas id="heartChart"></canvas></div>
             <div class="chart-card"><canvas id="spo2Chart"></canvas></div>
@@ -284,7 +1024,7 @@
 
     <!-- 设备信息 -->
     <div class="info-card">
-        <div class="info-title">📋 设备信息</div>
+        <div class="info-title">设备连接信息</div>
         <div class="info-grid">
             <div class="info-item">
                 <div class="info-item-label">设备 ID</div>
@@ -301,21 +1041,7 @@
         </div>
     </div>
 
-    <!-- 家人提醒 -->
-    <div class="reminder-card">
-        <div class="reminder-title">💬 家人提醒</div>
-        <div class="reminder-row">
-            <input type="text" id="reminderInput" class="reminder-input"
-                   placeholder="输入提醒内容" maxlength="100">
-            <label class="voice-toggle">
-                <input type="checkbox" id="voiceCheck"> 🔊 语音提醒
-            </label>
-            <button class="reminder-btn" onclick="sendReminder()">发送到设备</button>
-        </div>
-        <div class="reminder-status" id="reminderStatus"></div>
-    </div>
-
-    <div class="footer">ESP32-S3 智护云 · 实时健康守护</div>
+    <div class="footer">万象智枢 · ESP32-S3 多模态 AI 家庭陪护智控终端</div>
 </div>
 
 <!-- 异常弹窗 -->
@@ -324,7 +1050,7 @@
         <div class="alert-icon">⚠️</div>
         <div class="alert-title">健康异常提醒</div>
         <div class="alert-body" id="alertBody"></div>
-        <button class="alert-btn" onclick="dismissAlert()">我知道了</button>
+        <button type="button" class="alert-btn" onclick="dismissAlert()">我知道了</button>
     </div>
 </div>
 
@@ -342,6 +1068,38 @@ const elBadge = document.getElementById("hsBadge");
 const elDetail = document.getElementById("hsDetail");
 const elAlert = document.getElementById("alertOverlay");
 const elAlertBody = document.getElementById("alertBody");
+
+// ==================== 本地辅助功能 ====================
+function applyLargeType(enabled) {
+    const button = document.getElementById("largeTypeBtn");
+    document.body.classList.toggle("large-type", enabled);
+    button.innerText = enabled ? "标准字号" : "大字模式";
+    button.setAttribute("aria-pressed", String(enabled));
+}
+
+function toggleLargeType() {
+    const enabled = !document.body.classList.contains("large-type");
+    applyLargeType(enabled);
+    try { localStorage.setItem("wanxiang-large-type", enabled ? "1" : "0"); } catch (_) {}
+}
+
+function fillReminder(message, voiceId) {
+    const input = document.getElementById("reminderInput");
+    input.value = message;
+    input.dataset.voiceId = String(voiceId);
+    document.getElementById("voiceCheck").checked = true;
+    input.focus();
+}
+
+document.getElementById("reminderInput").addEventListener("input", (event) => {
+    delete event.target.dataset.voiceId;
+});
+
+try {
+    applyLargeType(localStorage.getItem("wanxiang-large-type") === "1");
+} catch (_) {
+    applyLargeType(false);
+}
 
 // ==================== 健康判断 ====================
 function judgeHR(v) {
@@ -475,10 +1233,41 @@ function createChart(canvasId, color, label, dataObj) {
         },
     });
 }
-const chartHR   = createChart("heartChart", "#e74c3c", "心率 BPM",   hrData);
-const chartSpO2 = createChart("spo2Chart",  "#2980b9", "血氧 %",    spo2Data);
-const chartResp = createChart("respChart",  "#27ae60", "呼吸率 /min", respData);
-const chartTemp = createChart("tempChart",  "#e67e22", "体温 °C",    tempData);
+const chartHR   = createChart("heartChart", "#d95858", "心率 BPM",   hrData);
+const chartSpO2 = createChart("spo2Chart",  "#377f9d", "血氧 %",    spo2Data);
+const chartResp = createChart("respChart",  "#27836a", "呼吸率 /min", respData);
+const chartTemp = createChart("tempChart",  "#d17b3f", "体温 °C",    tempData);
+
+function exportHealthData(button) {
+    if (!hrData.labels.length) {
+        const original = button.innerText;
+        button.innerText = "暂无数据";
+        setTimeout(() => { button.innerText = original; }, 1800);
+        return;
+    }
+
+    const rows = [["时间", "心率(BPM)", "血氧(%)", "呼吸率(次/分)", "体温(℃)"]];
+    for (let i = 0; i < hrData.labels.length; i++) {
+        rows.push([
+            hrData.labels[i],
+            hrData.values[i] ?? "",
+            spo2Data.values[i] ?? "",
+            respData.values[i] ?? "",
+            tempData.values[i] ?? "",
+        ]);
+    }
+
+    const csv = "\uFEFF" + rows.map(row => row.join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "万象智枢健康数据_" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+}
 
 function updateChart(chart, dataObj) {
     chart.data.labels = dataObj.labels;
@@ -496,6 +1285,7 @@ function updateDisplay(data) {
     const now = new Date();
     const label = nowLabel();
     elTime.innerText = now.toLocaleTimeString();
+    document.getElementById("heroUpdateTime").innerText = now.toLocaleTimeString();
     elInfoS.innerText = "在线";
 
     pushData(hrData,   label, data.heart_rate);
@@ -557,7 +1347,8 @@ function sendReminder() {
         return;
     }
 
-    const voiceId = document.getElementById("voiceCheck").checked ? 1 : 0;
+    const voiceEnabled = document.getElementById("voiceCheck").checked;
+    const voiceId = voiceEnabled ? Number(input.dataset.voiceId || 1) : 0;
     const payload = JSON.stringify({ type: "reminder", message: msg, voice_id: voiceId });
     mqttClient.publish(CMD_TOPIC, payload, { qos: 1 }, (err) => {
         if (err) {
@@ -565,6 +1356,7 @@ function sendReminder() {
         } else {
             status.innerText = "✅ 提醒已发送";
             input.value = "";
+            delete input.dataset.voiceId;
             document.getElementById("voiceCheck").checked = false;
             setTimeout(() => { status.innerText = ""; }, 3000);
         }
